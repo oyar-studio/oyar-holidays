@@ -38,7 +38,7 @@ for year in range(now - 1, now + 3):
         try:
             with urllib.request.urlopen(url, timeout=30) as r:
                 data = json.load(r)['response']
-     except Exception as e:
+        except Exception as e:
             print(f'Failed year: {year}, month: {month}')
             print(f'Error type: {type(e).__name__}')
             print(f'HTTP status: {getattr(e, "code", "N/A")}')
