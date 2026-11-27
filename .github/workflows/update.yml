@@ -1,0 +1,44 @@
+name: OYAR Holiday Auto Update
+
+on:
+  schedule:
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: holiday-update
+  cancel-in-progress: false
+
+jobs:
+  update-holidays:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Update holiday data
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+        run: python update.py
+
+      - name: Save holiday data
+        run: |
+          git config user.name "OYAR Holiday Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add holidays.json
+          if git diff --cached --quiet; then
+            echo "No holiday changes"
+          else
+            git commit -m "Update Korean holiday data"
+            git push
+          fi
